@@ -1,6 +1,6 @@
 # Syllabus to RIS
 
-*Version 2.17*
+*Version 2.17.1*
 
 A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste their syllabus or drop the file into the page. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
 
@@ -281,6 +281,7 @@ Each correction is shown on the reading's card under "Corrected automatically", 
 
 | Version | Changes |
 |---|---|
+| 2.17.1 | The **Help improve this tool** option is switched on: shared records go to the collector in the maker's VU Google account. |
 | 2.17 | **Help improve this tool** (off unless ticked): when you download or copy the RIS file, the syllabus text and your corrections are shared with the tool's maker, so the tool can learn from them. Email addresses, phone numbers and contact lines are removed first, and your email address and API key are never sent. |
 | 2.16 | One input box instead of the **Paste text** and **Upload file** tabs. Paste text, drop a PDF, Word or text file onto the box, click **Choose a file**, or paste a copied file. A file's text appears in the box, so it can be checked and trimmed before **Find readings**. |
 | 2.15 | Tested on more syllabi, including German, French and Dutch lists and new syllabi that hadn't been seen before. Recognises German, French and Dutch publishers, cities, importance words and headings; a date on its own line followed by the topic as a heading; letter-spaced PDF text; long author lists with full first names; a surname alone before the title; the title before the authors; chapters with the editors after the book title; article numbers; "Title. Subtitle (p. 1-50)" as a book; editions in any language; Dutch name particles after the initials; comments after the publisher as notes. Hyphens inside links are kept when they belong to the link, and a journal line on its own line stays with its reading. The examples in this README are now all invented. |
