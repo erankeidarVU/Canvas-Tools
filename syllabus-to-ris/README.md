@@ -1,8 +1,8 @@
 # Syllabus to RIS
 
-*Version 2.2*
+*Version 2.17*
 
-A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste or upload their syllabus. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
+A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste their syllabus or drop the file into the page. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
 
 **Author:** Eran Keidar, Vrije Universiteit Amsterdam
 **Contact:** e.keidar@vu.nl
@@ -11,7 +11,7 @@ A small browser tool that turns a course syllabus into a RIS file that's ready t
 
 ## What it does
 
-- **Reads the syllabus.** You can paste text or upload a PDF, Word (.docx) or text file. Files are read in the browser and never uploaded to a server.
+- **Reads the syllabus.** There is one box: paste the text into it, or drop a PDF, Word (.docx) or text file onto it (or click **Choose a file**). A file's text appears in the box, so you can trim it first. Files are read in the browser and never uploaded to a server.
 - **Finds the readings.** It splits the text into separate references, keeps headings as sections, and reads each reading's importance (Required reading, Recommended reading or Optional reading). See [Marking sections and importance](#marking-sections-and-importance-in-your-syllabus).
 - **Keeps the notes.** Remarks such as "PDF in Canvas", page counts and "Introduction and Chapter 1" go into each reading's note.
 - **Adds identifiers.**
@@ -26,15 +26,26 @@ A small browser tool that turns a course syllabus into a RIS file that's ready t
 
   Every field can be edited. You can merge two lines that belong together, add readings, and retry all amber readings with one click.
 - **Exports RIS.** Download one file for the whole list, or one file per week.
+- **Learns from corrections, if you allow it.** Tick **Help improve this tool** to share the syllabus and your corrections, so the tool gets better at reading syllabi. See [Help improve the tool](#help-improve-the-tool-optional).
 
 ## How to use it
 
 1. Open `syllabus-to-ris.html` in Chrome, Edge, Firefox or Safari. Double-clicking the file is enough; an internet connection is needed for the lookups.
-2. Paste the reading list (or the whole syllabus), or upload the file.
+2. Paste the reading list (or the whole syllabus) into the box, or drop the file onto it. Check the text and remove anything you don't need.
 3. Fill in your email address. Crossref and OpenAlex answer faster and more reliably when it's included, and it is only sent to them.
 4. Click **Find readings** and wait for the searches to finish (about 1–3 minutes for 20–30 readings).
 5. Check the amber readings. Accept or reject suggested matches, or paste a DOI or ISBN under **Edit**.
-6. Download the .ris file.
+6. **Step 3 – Import into VU Reading Lists.** The page walks you through it:
+   1. Download the .ris file.
+   2. Click **Open VU Reading Lists** and sign in with your VUnet-ID (it opens in a new tab).
+   3. Import the file into a new list (the important tick is highlighted).
+   4. Publish the list.
+   5. Paste the list's address in the field. The tool checks it's a list link and, when it can, shows the list's name.
+7. **Step 4 – Add it to Canvas.** Choose one or both:
+   - **Course menu, nothing to install:** click **VU Reading Lists** in the course menu, search for your list and click **Embed list**.
+   - **Links per week in modules, or replacing PDFs:** click **Download canvas_reading_list_links.py** on the page to get the [Canvas Reading List Links](../canvas-reading-list-links/) tool. It needs Python 3 (free from python.org, installed once). On Windows, double-click the file; on a Mac, open Terminal, type `python3 `, drag the file in and press Enter. It asks for three things: the course address, a Canvas access token, and the list link. **Copy list link** copies the right link to paste into the tool.
+
+Why two tools? A web page isn't allowed to change a Canvas course or start a program on your computer, so the Canvas step is a small program you run yourself.
 
 ## How links to the full text are found
 
@@ -170,12 +181,32 @@ See also the [Manual VU Reading Lists](https://maken.wikiwijs.nl/218892/Manual_V
 
 ## Privacy
 
-The tool runs in your browser and your syllabus file is never uploaded. It does need an internet connection.
+The tool runs in your browser and your syllabus file is never uploaded. Its text is only shared if you tick **Help improve this tool**. The tool does need an internet connection.
 
 - To find identifiers and full-text links, it sends the title, authors and DOI of each reading to Crossref, OpenAlex, Google Books, Open Library, Unpaywall and the Internet Archive.
 - If you fill in your email address, it goes to Crossref, OpenAlex and Unpaywall.
 - Fonts and the PDF and Word readers are loaded from Google Fonts and cdnjs.
-- Nothing is stored or sent anywhere else.
+- Nothing is stored or sent anywhere else, unless you tick **Help improve this tool** (below).
+
+## Help improve the tool (optional)
+
+Under the syllabus box there is a tick box: **Help improve this tool: share this syllabus and my corrections**. It's off unless you tick it, and the tool remembers your choice in that browser.
+
+When it's on and you download or copy the RIS file, the tool sends one record to the tool's maker:
+
+- **The syllabus text** from the box. Email addresses, phone numbers and contact lines (such as "Coordinator: …" or "Office hours: …") are removed first, in your browser.
+- **For each reading:**
+  - its original text;
+  - what the tool read: authors, title, year, journal or book, pages, publisher, notes and importance;
+  - the version you exported.
+- **What you changed:** which fields you edited, and which readings you removed, merged, added or read again.
+- **The tool version and a random session number.** A later download from the same session replaces the earlier record.
+
+**Never sent:** your email address, your OpenAlex key, your name, the list link, or anything about your computer.
+
+The records are stored in a Google Sheet and Drive folder in the tool maker's VU Google account, which only he can open. They are used only to find the syllabi the tool reads wrongly and to improve it. To have your submission removed, contact Eran Keidar.
+
+For the maker: how to set up the collection and review the records is described in [learning/README.md](learning/README.md). The option stays hidden until the collection address (`LEARN_URL`) is filled in.
 
 The README is also available inside the tool: click **Read the README** in the footer.
 
@@ -190,7 +221,8 @@ The README is also available inside the tool: click **Read the README** in the f
   - `openlibrary.org`
   - `api.unpaywall.org` (free full-text copies of readings with a DOI; only when an email address is filled in)
   - `archive.org/wayback/available` (archived copies of PDFs whose original address may no longer work)
-- The only data sent is reading titles, authors and DOIs, plus the email address if one is filled in.
+- The only data sent to these services is reading titles, authors and DOIs, plus the email address if one is filled in.
+- With **Help improve this tool** ticked, one record (described above) is also sent to a Google Apps Script web app; its address is the `LEARN_URL` setting at the top of the script.
 - RIS fields follow Talis Aspire's [Mapping RIS fields to Talis Aspire](https://support.talis.com/hc/en-gb/articles/17338816364189-Mapping-RIS-fields-to-Talis-Aspire):
   - Types: `JOUR` article, `CHAP` chapter, `BOOK` book, `ELEC` web page, `RPRT` report, `THES` thesis, `CONF` proceedings, `ABST` document. `GEN` isn't used, because Talis rejects records with it.
   - `TI` title; `T2` journal or book title; `AU` authors; `A2` editors of the book a chapter is in; `ED` editors of a whole book.
@@ -198,6 +230,76 @@ The README is also available inside the tool: click **Read the README** in the f
   - `SN` ISBN; `DO` DOI; `UR` link; `U1` importance; `N1` Study Note.
   - Tags Talis ignores (`KW`, `JO`, `T3`, `CY`) aren't written.
 - **Hosting:** the file can be put on any static web host (for example a faculty site or GitHub Pages) so lecturers can use a link instead of a file. Canvas file previews usually block scripts, so link to the hosted page from Canvas rather than uploading the file there.
+
+## Messy references are corrected automatically
+
+You don't need to clean up your syllabus first. The examples below are invented; they show the kinds of text the tool reads.
+
+**Layout of the list**
+
+- bullets of any kind: any symbol that starts two or more readings counts as a bullet, including Word bullets that arrive as odd symbols;
+- one reading per line or wrapped over several lines, in any citation style (APA, Harvard, Chicago, MLA, Vancouver);
+- a label in front of each reading ("week 1: Smith (1985) …", "Theory: …"), which becomes the section;
+- headings of many kinds: "Week Three", "Session 2", "Class #4", "6. Literature", headings in capitals, a heading on the same line as its first reading, and headings in Dutch, German and French ("Bijeenkomst 3", "Sitzung 4", "Séance 2");
+- a date on its own line ("October 20", then "th") followed by the topic, which becomes the heading;
+- letter-spaced text from PDFs ("O c t o b e r 2 0");
+- a theme or description under a heading ("Theme: Cities"), which stays with the heading; course descriptions, page headers and footers, "Due:" lines and items under "Video:" or "In class:" are left out;
+- importance labels in English, Dutch, German and French ("Recommended:", "Aanbevolen literatuur", "Zum Weiterlesen", "Lectures complémentaires").
+
+**Names and dates**
+
+- names written family name first or first name first, initials or full first names, and long author lists ("Smith, Anna, Ben Jones, Carla Diaz, … and Eva Fischer. 2021.");
+- a surname alone before the title ("Smith, “A Chapter Title,” A Book Title, 12-30." or "Smith, A Book Title (Example Press, 2001), Chap. 1-2.");
+- the title first and the authors after it ("A Paper Title, Smith et al., Journal of Examples, 2024");
+- Dutch name particles after the initials ("Jansen, P. van" becomes "van Jansen, P.") and organisations as authors;
+- years in any form: "(2020)", "2020.", "(n.d.)", "(in press)", "(1983 [1959])", "c. 350 BCE", and a year glued to the title ("2020The Title");
+- "— Name" or "———" for "same author as above".
+
+**Books, chapters and journals**
+
+- any "Place: Publisher", also Dutch, German and French publishers and cities ("Amsterdam: Boom", "Frankfurt am Main: Campus");
+- "Title. A subtitle (p. 1-50)" as a book with the pages to read; editions in any language ("(3rd ed.)", "(vierde druk)", "2. Aufl.") as notes;
+- chapters written in many ways: "In A. Editor (Ed.), Book (pp. 10-20)", "In Book, ed. A. Editor (2005). Pp. 10-20. Publisher.", "Chapter 3 in Book", "“Chapter Title,” Book Title, 12-30";
+- journal numbers in many forms: "12(3), 45-67", "12.3: 45-67", "vol. 12, no. 3, 2020, pp. 45-67", "12, 3 (2020), 45-67", article numbers ("e0123456") and a journal line on its own line;
+- course-book abbreviations: "[Smith] = Smith, Anna. A History of Cities. …" followed later by "[Smith] pp. 19–64";
+- short references to an edited book elsewhere in your list ("In A. Editor (Ed.), 518-520"), which get that book's details.
+
+**Notes and repairs**
+
+- your comments after a reference ("Older editions are fine", "Recommended if you want more practice"), which become the note for students;
+- "(see also …)", "(2013, Chapter 3)", "NB: …" and comment lines starting with Ø, ➢ or →, which become notes;
+- text from PDFs where letters went wrong ("Introducton", "hkps://doi.org/…") or accents broke ("Jos´e"), so DOIs are found again;
+- words and links broken over two lines (a hyphen inside a link is kept when it belongs to the link);
+- page ranges that can't be right, such as 579-383, which become 579-583;
+- a DOI with a typo, or one that belongs to another publication: the reading keeps its own details and the correct DOI is used.
+
+A "*" (or other mark) before a reading is kept: the note says "Marked * in the syllabus", so students see it too.
+
+Each correction is shown on the reading's card under "Corrected automatically", so you can check it.
+
+## Changelog
+
+| Version | Changes |
+|---|---|
+| 2.17 | **Help improve this tool** (off unless ticked): when you download or copy the RIS file, the syllabus text and your corrections are shared with the tool's maker, so the tool can learn from them. Email addresses, phone numbers and contact lines are removed first, and your email address and API key are never sent. |
+| 2.16 | One input box instead of the **Paste text** and **Upload file** tabs. Paste text, drop a PDF, Word or text file onto the box, click **Choose a file**, or paste a copied file. A file's text appears in the box, so it can be checked and trimmed before **Find readings**. |
+| 2.15 | Tested on more syllabi, including German, French and Dutch lists and new syllabi that hadn't been seen before. Recognises German, French and Dutch publishers, cities, importance words and headings; a date on its own line followed by the topic as a heading; letter-spaced PDF text; long author lists with full first names; a surname alone before the title; the title before the authors; chapters with the editors after the book title; article numbers; "Title. Subtitle (p. 1-50)" as a book; editions in any language; Dutch name particles after the initials; comments after the publisher as notes. Hyphens inside links are kept when they belong to the link, and a journal line on its own line stays with its reading. The examples in this README are now all invented. |
+| 2.14 | Recognises one reading per line in any style, Chicago author-date and bibliography styles, first names first, course-book abbreviations, chapters and editors written in many ways, more journal number formats, newspaper and magazine dates, and more kinds of headings and labels. Course descriptions, page footers and video/in-class items are left out. |
+| 2.13 | Importance headings with extra words apply to every reading under them. New readings are also found at surnames followed by "(year)" in any form. Surnames joined by "&" are separate people. Cleaner results from the online search. |
+| 2.12 | Finds new readings from the structure of the list, whatever the style. Reads first-name-first styles with the year at the end, headings glued to the first reading, Dutch "en" between names and surname prefixes. |
+| 2.11 | Long headings in capitals, "— Name" as "same author as above", "Jr.", roles after the year ("ed.", "trsl."), "2 Vols", a place and year without publisher, and an organisation as publisher. |
+| 2.10 | A label in front of each reading ("week 1: Smith (1985) …") becomes the section. |
+| 2.9 | Bullets are recognised from the list itself: any symbol that starts two or more readings counts as a bullet. |
+| 2.8 | Themes and descriptions under a heading, links broken over two lines, editors named before a book without "In", quotes inside titles, podcasts, "(forthcoming)", article numbers and season issues. |
+| 2.7 | Full first names, MLA style and first names first; editions at the end of a title, supplement issues and editors after a book title. A DOI that leads to a different publication is no longer applied. |
+| 2.6 | Repairs text copied from PDFs that lost letter combinations, so DOIs are found again. Handles "(2013, Chapter 3)", editions, comment lines starting with Ø and a mistyped DOI. A "*" before a reading is kept as a note. |
+| 2.5 | Corrects messy references automatically and shows each correction on the reading's card. |
+| 2.4 | **Paste** button next to the list-link field removed (Ctrl+V / Cmd+V does the same). Carries Canvas Reading List Links 1.1.1. |
+| 2.3 | Guided steps from syllabus to Canvas. Step 3 walks through download, **Open VU Reading Lists** (sign in with VUnet-ID), the import with the new-list tick highlighted, publishing, and a field for the list link that checks it. New step 4 **Add it to Canvas**: the course-menu option, and a download button for the Canvas Reading List Links tool (a Python file stored inside the page, so no hosting is needed), with how to start it on Windows and Mac, the three fields to fill in and a **Copy list link** button. |
+| 2.2 | Importance labels fixed to VU Reading Lists' wording; the collapsed Import settings keep their four switches. |
+| 2.1 | **Set for all unmarked** gives every reading without importance the chosen level in one click. |
+
+The full history is at the top of `syllabus-to-ris.html`.
 
 ## Questions and feedback
 
