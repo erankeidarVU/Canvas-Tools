@@ -12,9 +12,14 @@ The option stays hidden in the tool until the web app address is filled in (step
 One record per session (a later download from the same session replaces the earlier one):
 
 - the text in the syllabus box. Email addresses, phone numbers and contact lines ("Coordinator: …", "Office hours: …", "Docent: …") are removed in the browser before sending;
-- for each reading: its original text, what the tool read (`parsed`), the version the lecturer exported (`final`), and the fields the lecturer edited (`edited`), such as `authors`, `title`, `type` or `accepted-match`;
+- for each reading:
+  - its original text (`raw`);
+  - what the tool read from the syllabus (`parsed`);
+  - the reading after the online search (`afterLookup`);
+  - the version the lecturer exported (`final`);
+  - two summaries: `changedByLookup` (fields the online search filled in or changed) and `changedByLecturer` (fields the lecturer edited, for example `authors`, `title`, `type`, `accepted-match` or `rejected-match`);
 - removed readings, merges and "read again" actions;
-- the tool version, the date and a random session number.
+- the tool version, the date and a random session number. A download made while the online searches are still running is sent once they have finished.
 
 Never sent: the lecturer's email address, OpenAlex key or name, the Reading List link, or anything about their computer.
 
@@ -49,7 +54,7 @@ Use your **VU Google account**, so the data stays within VU.
 ## Reviewing the records
 
 - The **Submissions** sheet has one row per session: the date, the tool version, the number of readings, how many the lecturer edited, added or removed, and a link to the full record.
-- The full record is a JSON file in the Drive folder. For each reading, compare `parsed` (what the tool read) with `final` (what the lecturer exported), and look at `edited`.
+- The full record is a JSON file in the Drive folder. For each reading, `changedByLecturer` shows where the lecturer had to step in. Those are the parser's mistakes: compare `parsed` with `final` for those fields. `changedByLookup` shows what the online search added, which is mostly identifiers and fuller names, and isn't a parser mistake.
 - Rows with many edits, removals or merges are the syllabi the tool reads worst, so start there. Most useful for improving the tool are the `raw` text and the fields in `edited`.
 - To add a case to the tool's tests, save its `syllabus` text as a test syllabus and write down the expected readings.
 
