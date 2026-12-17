@@ -1,6 +1,6 @@
 # Syllabus to RIS
 
-*Version 2.17.1*
+*Version 2.18*
 
 A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste their syllabus or drop the file into the page. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
 
@@ -175,7 +175,7 @@ See also the [Manual VU Reading Lists](https://maken.wikiwijs.nl/218892/Manual_V
 - **Free allowances are shared.**
   - OpenAlex gives one small free daily allowance to everyone on the same network, such as the VU network. If its searches start failing, get a free personal key at openalex.org/settings/api and paste it under **OpenAlex API key** in the tool. The key is kept only in that browser.
   - Google Books also has a shared daily limit. When it's reached, the tool uses Open Library instead.
-- **Check ISBNs for the right edition.** ISBNs found through Google Books or Open Library are the best match for the year in the syllabus. Confirm it's the edition students should use.
+- **Check ISBNs for the right edition.** ISBNs found through Google Books or Open Library are the best match for the year, language and publisher in the syllabus; translations are skipped. Confirm it's the edition students should use.
 - **Some readings have no identifier.** Working papers, reports, policy briefs and dissertation summaries often have no DOI or ISBN. The tool then looks them up in OpenAlex, which lists many of them with a web link, and adds that link. Google Scholar can't be searched automatically (it offers no public search service), so if OpenAlex doesn't have it, you can copy a link from Google Scholar into the **Paste a link, DOI or ISBN** field on an amber reading. With a link, the reading imports as a report or web page.
 - **Unusual layouts may need a manual fix.** The syllabus parser handles common citation styles (APA, Harvard, Chicago, Vancouver). For unusual layouts, use **Edit → Original text → Read original text again**, or **Merge up**.
 
@@ -199,8 +199,8 @@ When it's on and you download or copy the RIS file, the tool sends one record to
   - its original text;
   - what the tool read: authors, title, year, journal or book, pages, publisher, notes and importance;
   - the version you exported.
-- **What you changed:** which fields you edited, and which readings you removed, merged, added or read again.
-- **The tool version and a random session number.** A later download from the same session replaces the earlier record.
+- **What you changed:** which fields you edited, and which readings you removed, merged, added or read again. What the online search changed is recorded separately, so the two aren't mixed up.
+- **The tool version and a random session number.** A later download from the same session replaces the earlier record. A download made while the online searches are still running is shared once they have finished.
 
 **Never sent:** your email address, your OpenAlex key, your name, the list link, or anything about your computer.
 
@@ -281,6 +281,7 @@ Each correction is shown on the reading's card under "Corrected automatically", 
 
 | Version | Changes |
 |---|---|
+| 2.18 | ISBNs are taken in the language of the reading, so a translation's ISBN (for example the German edition of an English book) is no longer used; the publisher in the syllabus is preferred. **Help improve this tool**: a download during the online searches is shared once they have finished, and each record shows separately what the online search changed and what the lecturer changed. |
 | 2.17.1 | The **Help improve this tool** option is switched on: shared records go to the collector in the maker's VU Google account. |
 | 2.17 | **Help improve this tool** (off unless ticked): when you download or copy the RIS file, the syllabus text and your corrections are shared with the tool's maker, so the tool can learn from them. Email addresses, phone numbers and contact lines are removed first, and your email address and API key are never sent. |
 | 2.16 | One input box instead of the **Paste text** and **Upload file** tabs. Paste text, drop a PDF, Word or text file onto the box, click **Choose a file**, or paste a copied file. A file's text appears in the box, so it can be checked and trimmed before **Find readings**. |
