@@ -59,7 +59,8 @@
          split; "51(1 suppl)" is read as a supplement issue; a journal named without a volume but with a
          DOI is a journal article; "(alleen pp. 11-46)" becomes a note. The online search keeps the
          syllabus title when it only differs in capitals or quotes, keeps the syllabus year when it is
-         one of the article's dates, and ignores issue codes such as "jul26 2".
+         the year of the publication found (the card says so when it differs from the syllabus), and
+         ignores issue codes such as "jul26 2".
 -->
 <html lang="en">
 <head>
@@ -1936,11 +1937,10 @@ function applyCrossref(e, it) {
   if (it.editor && it.editor.length) e.editors = mapNames(it.editor);
   const ctTitle = stripTags((it["container-title"] || [])[0] || "");
   if (ct !== "BOOK" && ctTitle && !(e.type === "CHAP" && coverage(title, norm(ctTitle)) > 0.8)) e.container = ctTitle;
-  // Year: keep the syllabus year when it is one of the article's dates (online first or in print);
-  // otherwise prefer the year of the printed issue over the earlier online date.
-  const dy = k => it[k] && it[k]["date-parts"] && it[k]["date-parts"][0] && it[k]["date-parts"][0][0];
-  const years = ["published-print", "issued", "published-online", "published"].map(dy).filter(Boolean).map(String);
-  if (!(e.year && years.includes(String(e.year).replace(/[a-z]$/, "")))) { const y = dy("published-print") || yearOf(it); if (y) e.year = String(y); }
+  // Year: the year of the publication the DOI leads to (as the database gives it), so the reading
+  // matches what students find. If that differs from the syllabus, the card says so.
+  const y = yearOf(it), sy = String(e.year || "").replace(/[a-z]$/, "");
+  if (y) { e.yearNote = ""; if (sy && sy !== String(y)) e.yearNote = "Year changed from " + sy + " (syllabus) to " + y + ", the year of the publication found."; e.year = String(y); }
   e.volume = it.volume || e.volume;
   if (it.issue && !/[a-z]{3}\d/i.test(it.issue)) e.issue = String(it.issue).replace(/_suppl/i, "-Suppl"); // not BMJ's "jul26 2"
   if (it.page && /^[A-Za-z]?\d+(?:[-–][A-Za-z]?\d+)?$/.test(it.page) && !/^[a-z]{2,}/i.test(it.page)) { const [a, b] = it.page.split(/[-–]/); e.sp = a || ""; e.ep = b || ""; } // not "muu053"
@@ -2224,7 +2224,7 @@ function itemHTML(e, isFirst) {
     '<button class="btn sm" data-act="remove" type="button">Remove</button></div></div>' +
     '<p class="cite">' + citeHTML(e) + "</p>" +
     '<p class="ids">' + idsHTML(e) + "</p>" +
-    '<p class="msg">' + esc(e.msg) + (e.status === "check" ? " Search: " + scholarLinks(e) : "") + "</p>" +
+    '<p class="msg">' + esc(e.msg) + (e.yearNote && !String(e.msg || "").includes("Year changed") ? " " + esc(e.yearNote) : "") + (e.status === "check" ? " Search: " + scholarLinks(e) : "") + "</p>" +
     ((e.fixes || []).length ? '<p class="fixmsg">Corrected automatically: ' + e.fixes.map(esc).join(" ") + "</p>" : "") +
     ((e.status === "check" && !e.url && !e.doi && !e.isbn) || (!e.doi && !e.isbn && (e.linkKind === "record" || e.linkKind === "pdf")) ? '<label class="fld quick" for="' + e.id + '-quick">' + (e.url ? "Replace with a better link" : "Paste a link, DOI or ISBN") + '<input type="text" id="' + e.id + '-quick" data-f="quick" placeholder="e.g. a link copied from Google Scholar, the publisher or a library catalogue"></label>' : "") +
     suggHTML(e) +
