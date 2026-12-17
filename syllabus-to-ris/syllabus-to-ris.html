@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Syllabus to RIS — version 2.18
+  Syllabus to RIS — version 2.19
   Owner: Eran Keidar (e.keidar@vu.nl), Vrije Universiteit Amsterdam
   The examples below are invented; they show the kinds of text the tool reads.
   Changelog:
@@ -53,6 +53,13 @@
          publisher in the syllabus. "Help improve this tool": a download during the online searches is
          shared once they've finished, and each reading records what the online search changed
          (afterLookup, changedByLookup) apart from what the lecturer changed (changedByLecturer).
+  2.19 — fixes found in the first real shared record: the privacy filter no longer removes DOIs as if
+         they were phone numbers; an organisation as author with "voor"/"of" in its name starts a new
+         reading; "…" in long APA author lists is skipped; a title ending in "?" followed by the journal is
+         split; "51(1 suppl)" is read as a supplement issue; a journal named without a volume but with a
+         DOI is a journal article; "(alleen pp. 11-46)" becomes a note. The online search keeps the
+         syllabus title when it only differs in capitals or quotes, keeps the syllabus year when it is
+         one of the article's dates, and ignores issue codes such as "jul26 2".
 -->
 <html lang="en">
 <head>
@@ -454,7 +461,7 @@ Or drop a PDF, Word (.docx) or text file here."></textarea>
   </div>
 </section>
 
-<footer>Syllabus to RIS v2.18 — runs in your browser; your syllabus file is never uploaded. Only the titles, authors and DOIs of your readings are sent to Crossref, OpenAlex, Unpaywall, the Internet Archive, Google Books and Open Library to find identifiers and full-text links<span id="footLearn" hidden>, and, only if you tick &ldquo;Help improve this tool&rdquo;, the syllabus text and your corrections to the tool&rsquo;s maker</span>.<br><a href="#" id="readmeLink">Read the README</a> · Questions, or want a change to this tool? Contact <a href="mailto:E.Keidar@vu.nl">Eran Keidar</a>.</footer>
+<footer>Syllabus to RIS v2.19 — runs in your browser; your syllabus file is never uploaded. Only the titles, authors and DOIs of your readings are sent to Crossref, OpenAlex, Unpaywall, the Internet Archive, Google Books and Open Library to find identifiers and full-text links<span id="footLearn" hidden>, and, only if you tick &ldquo;Help improve this tool&rdquo;, the syllabus text and your corrections to the tool&rsquo;s maker</span>.<br><a href="#" id="readmeLink">Read the README</a> · Questions, or want a change to this tool? Contact <a href="mailto:E.Keidar@vu.nl">Eran Keidar</a>.</footer>
 </div>
 
 <div id="readmeOverlay" class="readme-overlay" role="dialog" aria-modal="true" aria-labelledby="readmeTitle" hidden>
@@ -924,7 +931,9 @@ function parseSyllabus(text) {
     if (!startsNew && cur && hasYear(cur.text) && !/[-–,:;&(]$|\b(?:and|or|of|in|the|by|en|und|et)$/i.test(cur.text) &&
         /^(?:\p{Lu}[\p{L}'’-]+\s){1,3}\p{Lu}[\p{L}'’-]+,?\s*\((?:1[5-9]|20)\d{2}[a-z]?\)/u.test(line)) startsNew = true;
     if (!startsNew && cur && isProse(cur.text) && (startsRef(line) || AUTHOR_START.test(line) && hasYear(line))) startsNew = true;
-    if (!startsNew && complete && ys && ys[1].split(/\s+/).every(w => /^(?:\p{Lu}|[td][’']\p{Lu}|van$|de$|der$|den$|von$|du$|la$|le$|ten$|ter$|&$|and$|en$|et$|al\.?,?$)/u.test(w)) && !PUB_KW_RE.test(ys[1])) startsNew = true;
+    if (!startsNew && complete && ys && ys[1].split(/\s+/).every(w => /^(?:\p{Lu}|[td][’']\p{Lu}|van$|de$|der$|den$|von$|du$|la$|le$|ten$|ter$|&$|and$|en$|et$|al\.?,?$)/u.test(w) ||
+        // an organisation as author: "Raad voor Volksgezondheid en Samenleving. (2016)", "Ministry of Health (2020)"
+        ORG_WORDS_RE.test(ys[1]) && /^(?:voor|of|for|für|des|del|della|di|y|und|op|aan|the|on|de|du)$/.test(w)) && !PUB_KW_RE.test(ys[1])) startsNew = true;
     if (!startsNew && complete && GIVEN_START.test(line) && !PUB_KW_RE.test((line.match(GNL) || [""])[0]) && !/^[^,]{2,60}?\s\d+\s*(?:\(\d+\))?\s*:\s*[A-Za-z]{0,4}\d/.test(line) &&
         !CITY_RE.test((line.match(/^[^,]+/) || [""])[0]) && hasYear([line, lines[li + 1] || "", lines[li + 2] || ""].join(" ").slice(0, 400))) startsNew = true;
     if (!forceNew && cur && /[-–]$/.test(cur.text)) { cur.text = join(cur.text, line); continue; }
@@ -1003,6 +1012,9 @@ function splitAtSentence(s) {
     if (/^\p{Lu}$/u.test(lastTok) || /^(?:\p{Lu}\.)+\p{Lu}$/u.test(lastTok) || /^(vol|no|nos|pp|p|eds?|vs|e\.g|i\.e|st|dr|jr|sr|al|sept?|oct|nov|dec|jan|feb|mar|apr|aug|col|gen|lt|capt|rev|hon|mr|mrs|ms|prof|ca|c|kap|bd|hrsg|hg|aufl|nr|jg|hft|vgl|bzw|s|éd|dir|red|reds|westdt|univ)$/i.test(lastTok)) continue;
     return [before.trim(), s.slice(m.index + m[0].length).trim()];
   }
+  // A title ending in "?" or "!" followed by a journal and its numbers: "How should we define health? BMJ, 343(9666), d4163"
+  const q = s.match(/^(.{8,}?[?!])\s+(\p{Lu}[^?!]{1,80}?,?\s*\d{1,4}\s*(?:\([^)]{1,12}\))?\s*[,:]\s*(?:pp?\.\s*)?[A-Za-z]{0,4}\d+.*)$/u);
+  if (q) return [q[1].trim(), q[2].replace(/\.\s*$/, "").trim()];
   return [s.replace(/\.\s*$/, "").trim(), ""];
 }
 
@@ -1021,6 +1033,7 @@ function parseNames(s) {
   // "Barnett, Michael/Duvall, Raymond", "Jung, Dietrich / Schlichte, Klaus": one person per "/"
   if (/\//.test(s)) return s.split(/\s*\/\s*/).filter(Boolean).flatMap(x => parseNames(x));
   s = s.replace(/,\s*(Jr|Sr|II|III|IV)\.?(?=\s*(?:,|$|\s(?:and|&)\s))/g, " $1."); // "Orser, Charles E., Jr."
+  s = s.replace(/(^|,)\s*(?:…|\.\.\.)\s*/g, "$1 "); // APA 7 "Kromhout, D., … Smid, H.": the "…" stands for the authors left out
   s = s.replace(/(\p{Lu}[\p{L}'’-]+),\s*((?:\p{Lu}\.\s?)+)\s*(van der|van den|van de|van 't|van|de|der|den|von|ten|ter|du|da|in 't)(?=\s*(?:,|;|&|\band\b|\ben\b|$))/gu, "$3 $1, $2"); // "Kralingen, R. van" → "van Kralingen, R."
   const toks = s.split(/\s*,\s*|\s*;\s*|\s+&\s+|\s+and\s+|\s+en\s+|\s+et\s+|\s+und\s+/).map(t => t.replace(/^&\s*|^and\s+/, "").trim()).filter(Boolean);
   const isInit = t => /^(?:\p{Lu}\.?\s?-?\s?){1,3}$/u.test(t) && /[.]|^\p{Lu}{1,3}$/u.test(t);
@@ -1131,6 +1144,7 @@ const JOURNALISH = x => { x = (x || "").replace(/[.\s]+$/, "").trim(); return !P
 function extractFields(r) {
   let t = r.text.replace(/[\u200b-\u200f\u2060\ufeff]/g, "").replace(/(^|\s)(www\.[\w-]+(?:\.[\w-]+)+(?:\/\S*)?)/g, "$1https://$2").replace(/\b(?:Available (?:online )?(?:at|via|from)|Retrieved (?:\w+ \d{1,2}, \d{4}, )?from|Geraadpleegd (?:van|op|via)|Abgerufen (?:von|unter)|Online unter|Consulté (?:sur|à l'adresse)|Disponible (?:sur|en ligne))\s*:?\s*(?=https?:)/i, " ").replace(/\b(?:URL|Link|Online|Web):?\s*(?=https?:)/gi, " ").replace(/\s*\bURL:?\s*$/i, ""); const notes = [], fixes = []; let importance = r.importance || "";
   t = t.replace(/([.\s])((?:1[5-9]|20)\d{2})(?=\p{Lu}\p{Ll}{2})/gu, "$1$2 "); // "2020Herds for the Gods?"
+  t = t.replace(/(\d{1,4})\s*\(\s*(\d+)\s*[_ ]?\s*(?:suppl(?:ement)?\.?)\s*\)|(\d{1,4})\s*\(\s*(?:suppl(?:ement)?\.?)\s*(\d+)\s*\)/gi, (m, v1, i1, v2, i2) => (v1 || v2) + "(" + (i1 || i2) + "-Suppl)"); // "51(1 suppl)" → "51(1-Suppl)"
   t = t.replace(/(\p{Ll}),(\p{Lu}\p{Ll})/gu, "$1, $2").replace(/[,.]?\s*\b[Tt]ranslated and edited by\b/g, () => { notes.push("Translated by the editors"); return ", edited by"; }) // "Histories,Translated and edited by"
     .replace(/^((?:\p{Lu}[\p{L}.'’-]*\s){1,3}\p{Lu}[\p{L}'’-]+)\s*\((eds?|editors?)\.?\),\s+([^()]{3,200}?)\s*\(((?:[^():]+:\s*)?[^()]{2,80}?),\s*((?:1[5-9]|20)\d{2})\)\.?$/u, (m, n, e, ti, pb, yr) => n + " (Ed" + (/s/.test(e) ? "s" : "") + ".) (" + yr + "). " + ti + ". " + pb + ".") // "Gary Gutting (eds.), The Cambridge Companion … (Cambridge University Press, 2005)."
   t = t.replace(/^[“"](?=\p{Lu}[\p{L}.'’-]+(?:\s\p{Lu}[\p{L}.'’-]+){0,3},\s*[“"‘])/u, "") // a stray quote before the name: "“Reinhart Koselleck, “Fiction …”"
@@ -1213,7 +1227,8 @@ function extractFields(r) {
   const tag = t.match(/^\[(\p{Lu}[\p{L} ]{1,20})\]\s*/u);
   if (tag) { notes.push(cap(tag[1].toLowerCase())); t = t.slice(tag[0].length); }
   t = t.replace(/\(\s*((?:aus|from|uit|extrait de|tiré de):\s*[^()]+)\)/gi, (m, g) => { notes.push(cap(g.trim())); return " "; }).replace(/\(\s*=\s*([^()]+)\)/g, (m, g) => { notes.push(g.trim()); return " "; }).replace(/\((by\s+\p{Lu}[^()]{2,60})\)/gu, (m, g) => { notes.push(cap(g.trim())); return " "; })
-    .replace(/\((?=(?:includes|see|skip|only|optional|not|also|esp|especially|focus|for|cf|compare|vgl|zie)\b)((?:[^()]|\([^()]{0,40}\)){3,400})\)/gi, (m, g, off, all) => { if ((all.slice(0, off).match(/“/g) || []).length > (all.slice(0, off).match(/”/g) || []).length) return m; notes.push(cap(g.trim())); return " "; })
+    .replace(/\((?=(?:includes|see|skip|only|optional|not|also|esp|especially|focus|for|cf|compare|vgl|zie|alleen|lees|lezen|nur|seulement|read)\b)((?:[^()]|\([^()]{0,40}\)){3,400})\)/gi, (m, g, off, all) => { if ((all.slice(0, off).match(/“/g) || []).length > (all.slice(0, off).match(/”/g) || []).length) return m;
+      g = g.replace(/^(?:alleen|only|nur|seulement|lees|lezen|read)\s+(pp?\.?\s*\d+\s*[-–]\s*\d+)$/i, (x, pg) => "Read: " + pg.replace(/^pp?\.?\s*/i, "pp. ").replace(/\s*[-–]\s*/, "–")); notes.push(cap(g.trim())); return " "; })
     .replace(/\(\s*(selections?\s+(?:in|from)\s+[^()]+)\)/gi, (m, g) => { notes.push(cap(g.trim())); return " "; })
     .replace(/\((?!\s*(?:chapter|ch\.|hoofdstuk|hfdst))([^()]*\p{L}{3,}[^()]*,\s*pp?\.\s*\d[\d–\-, ]*)\)/iu, (m, g) => hasYear(g) ? m : (notes.push(g.trim()), " "))
     .replace(/(^|,\s*)selections? from\s+/i, (m, a) => { notes.push("Selections"); return a; }).replace(/\s+/g, " ").trim();
@@ -1610,7 +1625,7 @@ function extractFields(r) {
     let pp2 = null;
     let suppl = ""; // "Current Anthropology, 60, Supplement 19, S87-S97"
     src = src.replace(/(\d+)\s*\((\d+)\)\s*:\s*\d+\s*,\s*(\d+\s*[-–]\s*\d+)/, "$1($2): $3"); // article number before the pages
-    src = src.replace(/,\s*(\d{1,4}),\s*(?:UNSP\s*|Article\s*|e)?(\d{5,}|[A-Z]\d{4,})\.?\s*$/, " $1: $2").replace(/,?\s(\d{1,4}),\s*(\d{1,3}),\s*(\d+\s*[-–]\s*\d+)/, " $1($2): $3").replace(/\b(\d+)[.:](\d+)\s*:\s*(?=[A-Za-z]{0,4}\d)/, "$1($2): ").replace(/,\s*(\d{1,4}(?:\s*\(\d+\))?),\s*(e[a-z]{0,4}\d{4,})\.?\s*$/, " $1: $2")
+    src = src.replace(/,\s*(\d{1,4}),\s*(?:UNSP\s*|Article\s*|e)?(\d{5,}|[A-Z]\d{4,})\.?\s*$/, " $1: $2").replace(/,?\s(\d{1,4}),\s*(\d{1,3}),\s*(\d+\s*[-–]\s*\d+)/, " $1($2): $3").replace(/\b(\d+)[.:](\d+)\s*:\s*(?=[A-Za-z]{0,4}\d)/, "$1($2): ").replace(/,\s*(\d{1,4}(?:\s*\(\d+\))?),\s*([a-z]{1,4}\d{3,})\.?\s*$/, " $1: $2")
       .replace(/,\s*vol\.\s*(\d+),\s*no\.\s*(\d+),\s*(?:[A-Za-z.]+\s+)?(?:1[5-9]|20)\d{2},\s*(?=pp?\.)/i, " $1($2): ") // MLA: "American Antiquity, vol. 45, no. 1, 1980, pp. 4–20" // "19.6: 3025-3062", "80:2: 442–461"
       .replace(/,\s*\((\d+)\)\s*:/, " $1:") // "American Economic Review, (91): 938–63"
       .replace(new RegExp("(\\d+)\\s*\\((?:" + MONTHS + ")\\.?\\)\\s*:", "i"), "$1:") // "91 (May): 73–78"
@@ -1656,7 +1671,7 @@ function extractFields(r) {
       const left = trailNote(src.slice(0, pp2.start) + ". " + src.slice(pp2.end)); if (left) notes.push(left);
     } else if (src && /Press|Publishers?|Publishing|Books|Macmillan|Routledge|Verso|Zed|Polity|Sage|Wiley|Heinemann|Penguin|Pluto|Bloomsbury/.test(src)) {
       type = "BOOK"; const pp = findPublisher(src); publisher = pp.publisher; place = pp.place;
-    } else if (src && !quoted && (jm = src.replace(/[.\s]+$/, "").match(/^(\p{Lu}[\p{L}&'’. -]{1,50}?(?:,\s*\p{Lu}[\p{L}&'’. -]{1,50}?)?)(?:,\s*(?:(?:1[5-9]|20)\d{2}|selection|selections))*$/u)) && jm[1].trim().split(/\s+/).length <= 8 && !JOURNALISH(jm[1]) && !(url && !PUB_KW_RE.test(jm[1])) &&
+    } else if (src && !quoted && (jm = src.replace(/[.\s]+$/, "").match(/^(\p{Lu}[\p{L}&'’. -]{1,50}?(?:,\s*\p{Lu}[\p{L}&'’. -]{1,50}?)?)(?:,\s*(?:(?:1[5-9]|20)\d{2}|selection|selections))*$/u)) && jm[1].trim().split(/\s+/).length <= 8 && !JOURNALISH(jm[1]) && !(url && !PUB_KW_RE.test(jm[1])) && !(doi && !PUB_KW_RE.test(jm[1])) &&
         (PUB_KW_RE.test(jm[1]) || !/\s(?!(?:and|of|de|van|und|et|en|&)\s)\p{Ll}/u.test(jm[1].replace(/^\S+/, ""))) &&
         (!/\b(?:Journal|Review|Quarterly|Times|Post|Magazine|Studies|Annals|News|Science|Bulletin|Letters|Proceedings|Research|Affairs|Psychology|Sociology|Politics|Economics|Policy|Tijdschrift|Zeitschrift|Revue)\b/.test(jm[1].replace(PUB_KW_RE, "")) || PUB_KW_RE.test(jm[1]) && !/\b(?:Journal|Review|Quarterly|Science)\b/.test(jm[1]))) { // "Basil Blackwell", "Verso", "Charles Bowen, 1837, selection"
       type = "BOOK"; publisher = jm[1].trim(); if (/selection/i.test(src)) notes.push("Selection");
@@ -1670,6 +1685,7 @@ function extractFields(r) {
       if (dt) { notes.push(dt[1]); container = container.slice(0, dt.index); }
       if (new RegExp("^(?:" + MONTHS + ")\\.?\\s+\\d{1,2},?\\s*(?:19|20)\\d{2}$", "i").test(container)) { notes.push(container); container = ""; }
       if ((quoted || /\b(?:Journal|Review|Quarterly|Bulletin|Annals|Tijdschrift|Zeitschrift|Revue)/.test(container) || JOURNALISH(container) ||
+           doi && container.split(/\s+/).length <= 6 && !/\d/.test(container) || // "… Health Expectations. https://doi.org/…": a journal (online first, no volume yet)
            /\b(?:Science|Psycholog|Sociolog|Studies|Politics|Research|Economics|Affairs|Policy)/.test(container) && !/,|\sthe\s/.test(container) && !/^(?:An?|The)\s/.test(container)) &&
           !PUB_KW_RE.test(container) && !/\b(?:Encyclop|Handbook|Dictionary|Companion)/i.test(container)) type = "JOUR";
       // "Title. A subtitle in sentence case." with nothing else: one book title
@@ -1724,7 +1740,7 @@ function extractFields(r) {
 // "Help improve this tool": where shared syllabi and corrections are sent (a Google Apps Script web app).
 // Leave empty to hide the option. Setup: see learning/README.md in the Canvas-Tools repository.
 const LEARN_URL = "https://script.google.com/macros/s/AKfycbwoRnlp5si5RdKThZHgwkFlH7jiSzWSz3QVNhZzQnRRXLFskIxCSH-ygs2O2loKI2DM/exec";
-const TOOL_VERSION = "2.18";
+const TOOL_VERSION = "2.19";
 const state = { entries: [], sections: [], email: "", oaKey: "", lookup: true, running: 0, total: 0, done: 0, exp: { weekInNote: true, headings: true, scholarFallback: true, writeImp: true, defaultImp: "", labels: { ...IMP_NAME } } };
 const enc = encodeURIComponent;
 const STOP = new Set("the and for with from into that this their about between among through under over upon what when where which while also have been were will your our its his her they them than then there these those does some more most such other only very just introduction chapter".split(" "));
@@ -1913,13 +1929,20 @@ function applyCrossref(e, it) {
     return;
   }
   if (ct !== "GEN") e.type = ct;
-  e.title = title || e.title;
+  // Keep the lecturer's title when the database only writes it differently ("The Promises And Pitfalls Of …", ‘…’ for “…”).
+  const flat = x => norm(x).replace(/[^a-z0-9]/g, "");
+  if (title && !(e.title && flat(title) === flat(e.title))) e.title = title;
   if (it.author && it.author.length) e.authors = mapNames(it.author);
   if (it.editor && it.editor.length) e.editors = mapNames(it.editor);
   const ctTitle = stripTags((it["container-title"] || [])[0] || "");
   if (ct !== "BOOK" && ctTitle && !(e.type === "CHAP" && coverage(title, norm(ctTitle)) > 0.8)) e.container = ctTitle;
-  const y = yearOf(it); if (y) e.year = String(y);
-  e.volume = it.volume || e.volume; e.issue = it.issue || e.issue;
+  // Year: keep the syllabus year when it is one of the article's dates (online first or in print);
+  // otherwise prefer the year of the printed issue over the earlier online date.
+  const dy = k => it[k] && it[k]["date-parts"] && it[k]["date-parts"][0] && it[k]["date-parts"][0][0];
+  const years = ["published-print", "issued", "published-online", "published"].map(dy).filter(Boolean).map(String);
+  if (!(e.year && years.includes(String(e.year).replace(/[a-z]$/, "")))) { const y = dy("published-print") || yearOf(it); if (y) e.year = String(y); }
+  e.volume = it.volume || e.volume;
+  if (it.issue && !/[a-z]{3}\d/i.test(it.issue)) e.issue = String(it.issue).replace(/_suppl/i, "-Suppl"); // not BMJ's "jul26 2"
   if (it.page && /^[A-Za-z]?\d+(?:[-–][A-Za-z]?\d+)?$/.test(it.page) && !/^[a-z]{2,}/i.test(it.page)) { const [a, b] = it.page.split(/[-–]/); e.sp = a || ""; e.ep = b || ""; } // not "muu053"
   e.publisher = cleanPub(it.publisher) || e.publisher; e.place = it["publisher-location"] || e.place;
   e.isbn = pickIsbn(it.ISBN) || e.isbn; e.doi = it.DOI;
@@ -2281,7 +2304,10 @@ function scrubText(t) {
   return (t || "")
     .split("\n").map(l => /^\s*(?:course\s+)?(?:co-?ordinator|instructor|lecturer|teacher|tutor|docent(?:en)?|professor|teaching assistants?|TAs?|contact(?:\s+person)?|office(?:\s+hours?)?|spreekuur|e-?mail|tel(?:ephone)?|phone|mobile|ta(?:\s+name)?|examinator|examiner|coördinator|coordinator|dozent(?:in)?|enseignant(?:e)?|responsable)\b[^\n]{0,200}$/i.test(l) ? "[contact line removed]" : l).join("\n")
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[email removed]")
-    .replace(/(?:\+\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]\d{2,4}[\s.-]\d{3,4}(?![\d-])/g, m => (m.replace(/\D/g, "").length >= 9 ? "[phone removed]" : m));
+    // Phone numbers: only free-standing numbers, never digits inside a DOI, ISBN, link or page range
+    // ("10.1016/j.socscimed.2015.12.002" is a DOI, not a phone number).
+    .replace(/(^|[\s(:;,])((?:\+\d{1,3}[\s-]?)?\(?\d{2,4}\)?[\s-]\d{2,4}[\s-]\d{3,4})(?![\d\w./-])/g, (m, pre, num) =>
+      num.replace(/\D/g, "").length >= 9 && !/^97[89]/.test(num.replace(/\D/g, "")) ? pre + "[phone removed]" : m);
 }
 const learn = { session: "", sentHash: "", log: [], removed: [], srcText: "", pending: false };
 const learnOn = () => !!LEARN_URL && $("#shareLearn") && $("#shareLearn").checked;
