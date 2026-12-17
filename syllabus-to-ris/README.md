@@ -1,6 +1,6 @@
 # Syllabus to RIS
 
-*Version 2.19*
+*Version 2.20*
 
 A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste their syllabus or drop the file into the page. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
 
@@ -268,7 +268,7 @@ You don't need to clean up your syllabus first. The examples below are invented;
 
 - your comments after a reference ("Older editions are fine", "Recommended if you want more practice"), which become the note for students;
 - "(see also …)", "(2013, Chapter 3)", "NB: …" and comment lines starting with Ø, ➢ or →, which become notes;
-- text from PDFs where letters went wrong ("Introducton", "hkps://doi.org/…") or accents broke ("Jos´e"), so DOIs are found again;
+- text from PDFs where letters went wrong ("Introducton", "hkps://doi.org/…", "Ɵ" for "ti") or accents broke ("Jos´e"), so DOIs are found again;
 - words and links broken over two lines (a hyphen inside a link is kept when it belongs to the link);
 - page ranges that can't be right, such as 579-383, which become 579-583;
 - a DOI with a typo, or one that belongs to another publication: the reading keeps its own details and the correct DOI is used.
@@ -281,6 +281,7 @@ Each correction is shown on the reading's card under "Corrected automatically", 
 
 | Version | Changes |
 |---|---|
+| 2.20 | Repairs text from Word PDFs where letter pairs became one odd letter (such as "Ɵ" for "ti"), so titles are right and DOIs are found. Reads DOI links with "%2F", "Publisher: selected chapters: 4, 5" or ": Ch.5" after the publisher (becomes a note), and "Title. Subtitle. 2nd edition." for books. |
 | 2.19 | Fixes from the first shared records: DOIs are no longer removed by the privacy filter; organisations as authors ("Raad voor …", "Ministry of …") start a new reading; "…" in long author lists, titles ending in "?", supplement issues ("51(1 suppl)"), journals named without a volume, and "(alleen pp. 11-46)" are read correctly. The online search keeps the syllabus title when it only differs in capitals or quotes, and uses the year of the publication the DOI leads to; when that differs from the syllabus, the reading's card says so. |
 | 2.18 | ISBNs are taken in the language of the reading, so a translation's ISBN (for example the German edition of an English book) is no longer used; the publisher in the syllabus is preferred. **Help improve this tool**: a download during the online searches is shared once they have finished, and each record shows separately what the online search changed and what the lecturer changed. |
 | 2.17.1 | The **Help improve this tool** option is switched on: shared records go to the collector in the maker's VU Google account. |
