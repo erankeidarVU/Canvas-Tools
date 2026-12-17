@@ -1,6 +1,6 @@
 # Syllabus to RIS
 
-*Version 2.18*
+*Version 2.19*
 
 A small browser tool that turns a course syllabus into a RIS file that's ready to import into **VU Reading Lists**. Lecturers paste their syllabus or drop the file into the page. The tool splits it into readings, keeps them in order under their week headings, reads each reading's importance and notes, and adds a DOI, ISBN or link wherever one can be found. The result imports straight into VU Reading Lists as a new list.
 
@@ -281,6 +281,7 @@ Each correction is shown on the reading's card under "Corrected automatically", 
 
 | Version | Changes |
 |---|---|
+| 2.19 | Fixes from the first shared records: DOIs are no longer removed by the privacy filter; organisations as authors ("Raad voor …", "Ministry of …") start a new reading; "…" in long author lists, titles ending in "?", supplement issues ("51(1 suppl)"), journals named without a volume, and "(alleen pp. 11-46)" are read correctly. The online search keeps the syllabus title when it only differs in capitals or quotes, and uses the year of the publication the DOI leads to; when that differs from the syllabus, the reading's card says so. |
 | 2.18 | ISBNs are taken in the language of the reading, so a translation's ISBN (for example the German edition of an English book) is no longer used; the publisher in the syllabus is preferred. **Help improve this tool**: a download during the online searches is shared once they have finished, and each record shows separately what the online search changed and what the lecturer changed. |
 | 2.17.1 | The **Help improve this tool** option is switched on: shared records go to the collector in the maker's VU Google account. |
 | 2.17 | **Help improve this tool** (off unless ticked): when you download or copy the RIS file, the syllabus text and your corrections are shared with the tool's maker, so the tool can learn from them. Email addresses, phone numbers and contact lines are removed first, and your email address and API key are never sent. |
