@@ -51,6 +51,31 @@ Use your **VU Google account**, so the data stays within VU.
 
 **Changing the script later:** use **Deploy → Manage deployments → Edit (pencil) → Version: New version**. The URL then stays the same.
 
+### Updating from collector 1.0 to 1.1
+
+Version 1.1 adds bundling and the weekly email.
+
+1. In the spreadsheet, open **Extensions → Apps Script**.
+2. Replace all the code with the new [`Code.gs`](Code.gs) and save.
+3. Run **setup** once. Google asks for two new permissions: to send email to you and to run on a schedule. Allow them.
+4. Click **Deploy → Manage deployments**, then the pencil. Set **Version** to **New version** and click **Deploy**. The web app address stays the same, so nothing changes in the tool.
+5. Reload the spreadsheet. A **Syllabus to RIS** menu appears, and the sheet gets two new columns: **Lecturer changes** and **Bundled**.
+
+## Passing the records on for review
+
+You don't need to download files one by one.
+
+- **One file with everything new:** in the spreadsheet, choose **Syllabus to RIS → Bundle new records**.
+  - All records that haven't been bundled yet go into one file in the *Bundles* subfolder, with a download link.
+  - The rows get today's date in **Bundled**, so you can see what has already been passed on.
+  - Upload that one file in the chat with Claude.
+- **Or by email, every week:** choose **Syllabus to RIS → Turn on the weekly email**.
+  - Every Monday around 8:00 you get an email with the bundle attached, but only when there are new records.
+  - Drag the attachment into the chat. Turn it off in the same menu.
+- **A record that changes again** (the lecturer downloads again after more corrections) loses its **Bundled** date and goes into the next bundle.
+- **Bundle ALL records again** makes one file with every record, for example for a full review.
+- The **Lecturer changes** column counts the readings a lecturer corrected, removed or merged. High numbers show the syllabi the tool read worst.
+
 ## Reviewing the records
 
 - The **Submissions** sheet has one row per session: the date, the tool version, the number of readings, how many the lecturer edited, added or removed, and a link to the full record.
